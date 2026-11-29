@@ -5,3 +5,7 @@
 (type_definition
   keyword: _ @context
   name: (identifier) @name) @item
+
+(extension
+  keyword: _ @context
+  name: (identifier) @name) @item

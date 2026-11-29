@@ -1,12 +1,32 @@
 # Hesychia for Zed
 
-Colors `.hsy` files in [Zed](https://zed.dev), in the manner of Python: keywords, types, functions, strings (raw `r"..."` ones too) and what f-strings hold, numbers, comments. It also matches brackets, indents after a line ending with `:`, and lists functions and types in the outline.
+Colors `.hsy` files in [Zed](https://zed.dev), in the manner of Python: keywords, types, functions, strings (raw `r"..."` ones too), escapes such as `\n`, `\x41` and `\u{e9}`, what f-strings hold and their format (`{pi:.2f}`), numbers, comments. It knows the words that are keywords in one place only: `parallel for`, `select:`, `extend str:`, `comptime assert`, the `in` / `out` / `inout` / `clobber` of an `asm` block. `comptime` constants are colored as constants, `_` as a discard.
 
-There is no language server yet: Zed colors with the Tree-sitter grammar in `tree-sitter-hesychia`.
+It also matches brackets, indents after a line ending with `:`, and lists functions, types and `extend` blocks in the outline.
+
+## The language server
+
+The extension starts `hsy lsp`, the language server built into the Hesychia compiler. With it, Zed shows:
+
+- **errors and warnings** of the compiler as you type, with their hints;
+- **hover**: the declaration of a function, method, type, field or enum case, with the comment written above it; the type of a variable; what a module or a built-in such as `print` or `vector.push` does;
+- **go to definition**, the standard library included;
+- **completion**: what a module exports after `fs.`, the fields and methods of a value after `p.` (also after a call, as in `s.strip().`), the cases of an enum after `Light.`, and the names known in the function elsewhere.
+
+Each open file is checked as the root of its project, the other open files as they are in the editor. While a line is being typed and the file does not compile, hover and completion use the last version that did.
 
 ## Install
 
-Clone this repository, then in Zed run `zed: install dev extension` and choose its folder.
+1. Install Hesychia so that `hsy` is on the `PATH` (its `install.sh`).
+2. Clone this repository, then in Zed run `zed: install dev extension` and choose its folder. Zed builds the extension with Rust, so Rust must be installed through `rustup`.
+
+To use another `hsy`, set its path in Zed's `settings.json`:
+
+```json
+{ "lsp": { "hsy": { "binary": { "path": "/path/to/hsy" } } } }
+```
+
+Coloring comes from the Tree-sitter grammar in `tree-sitter-hesychia`, and works without `hsy`.
 
 ## The grammar
 
@@ -20,3 +40,11 @@ git commit -am "..." && git push
 ```
 
 then set `rev` in `extension.toml` to that commit, and commit again: Zed builds the grammar from the commit named there.
+
+To check a change, parse the compiler's test programs: none of them should give an `ERROR` node.
+
+```sh
+cd tree-sitter-hesychia
+find ../../Hesychia/tests/run ../../Hesychia/stdlib -name '*.hsy' > /tmp/files.txt
+tree-sitter parse -q --paths /tmp/files.txt
+```

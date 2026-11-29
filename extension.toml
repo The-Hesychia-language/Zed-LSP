@@ -1,12 +1,16 @@
 id = "hesychia"
 name = "Hesychia"
-version = "0.1.0"
+version = "0.3.0"
 schema_version = 1
 authors = ["Jude"]
-description = "Syntax highlighting for the Hesychia language"
+description = "Hesychia: syntax highlighting, and errors, hover, go to definition and completion from `hsy lsp`"
 repository = "https://github.com/The-Hesychia-language/Zed-LSP"
 
 [grammars.hesychia]
 repository = "https://github.com/The-Hesychia-language/Zed-LSP"
-rev = "02f64bae238b9e80fdf3c2439201134760d509ce"
+rev = "f6909c2ec89032ac9e8e942d269f68f39a0f0204"
 path = "tree-sitter-hesychia"
+
+[language_servers.hsy]
+name = "hsy"
+languages = ["Hesychia"]

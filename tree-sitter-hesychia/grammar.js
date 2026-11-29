@@ -6,7 +6,7 @@ const KEYWORDS = [
   'managed', 'manual', 'fn', 'method', 'struct', 'enum', 'trait', 'type', 'extern', 'priv',
   'const', 'mut', 'owned', 'if', 'elif', 'else', 'while', 'for', 'in', 'break', 'continue',
   'return', 'match', 'case', 'pass', 'with', 'as', 'raise', 'raises', 'try', 'except', 'check',
-  'lambda', 'and', 'or', 'not', 'is', 'import', 'from', 'comptime', 'asm', 'extend',
+  'lambda', 'and', 'or', 'not', 'is', 'import', 'from', 'comptime', 'asm',
 ];
 
 const OPERATORS = [
@@ -25,10 +25,14 @@ module.exports = grammar({
   rules: {
     source_file: $ => repeat($._item),
 
-    _item: $ => choice(
+    _item: $ => choice($._piece, ':'),
+
+    // Everything but `:`, which starts the format of an f-string's `{...}`.
+    _piece: $ => choice(
       $.comment,
       $.function_definition,
       $.type_definition,
+      $.extension,
       $.decorator,
       $.call,
       $.method_call,
@@ -50,7 +54,7 @@ module.exports = grammar({
       $.parenthesized,
       $.bracketed,
       $.braced,
-      ':', ',', '.', '...',
+      ',', '.', '...',
     ),
 
     // Not among the extras, so that a `#` inside an f-string stays text.
@@ -68,7 +72,13 @@ module.exports = grammar({
       field('name', $.identifier),
     )),
 
-    // `@symbol`, `@packed`, `@align`.
+    // `extend str:`, `extend vector[T: Order]:`. A word elsewhere.
+    extension: $ => prec.right(seq(
+      field('keyword', alias(token(prec(1, /extend[ \t]+/)), 'extend')),
+      optional(field('name', $.identifier)),
+    )),
+
+    // `@derive(Equal, Hash)`, `@test`, `@packed`, `@align(16)`.
     decorator: $ => seq('@', field('name', $.identifier)),
 
     call: $ => prec(1, seq(field('function', $.identifier), field('arguments', $.parenthesized))),
@@ -90,9 +100,9 @@ module.exports = grammar({
     identifier: _ => /[A-Za-z_][A-Za-z0-9_]*/,
 
     integer: _ => token(choice(
-      /0[xX][0-9a-fA-F_]+/,
-      /0[bB][01_]+/,
-      /0[oO][0-7_]+/,
+      /0x[0-9a-fA-F_]+/,
+      /0b[01_]+/,
+      /0o[0-7_]+/,
       /[0-9][0-9_]*/,
     )),
 
@@ -101,28 +111,42 @@ module.exports = grammar({
       /[0-9][0-9_]*[eE][+-]?[0-9]+/,
     )),
 
-    string: _ => token(choice(
-      /"""([^"]|"[^"]|""[^"])*"""/,
-      seq('"', repeat(choice(/[^"\\\n]/, /\\./)), '"'),
-    )),
+    string: $ => seq(
+      '"',
+      repeat(choice(alias($._string_text, $.string_content), $.escape)),
+      token.immediate('"'),
+    ),
+
+    _string_text: _ => token.immediate(prec(1, /[^"\\\n]+/)),
 
     // `r"\d+"`: backslashes are text; `\"` does not end it.
     raw_string: _ => token(seq('r"', repeat(choice(/[^"\\\n]/, /\\[^\n]/)), '"')),
 
-    char: _ => token(seq("'", choice(/[^'\\\n]/, /\\./, /\\u\{[0-9a-fA-F]+\}/), "'")),
+    char: _ => token(seq("'", choice(/[^'\\\n]/, /\\./, /\\x[0-9a-fA-F]{2}/, /\\u\{[0-9a-fA-F]+\}/), "'")),
 
     // `f"total: {n + 1}"`; `{{` and `}}` are braces.
     format_string: $ => seq(
       'f"',
-      repeat(choice($.string_content, $.escape, $.interpolation)),
+      repeat(choice($.string_content, $.escape, $.brace, $.interpolation)),
       token.immediate('"'),
     ),
 
     string_content: _ => token.immediate(prec(1, /[^"\\{}\n]+/)),
 
-    escape: _ => token.immediate(choice(/\\./, '{{', '}}')),
+    // `\n`, `\x41`, `\u{e9}`.
+    escape: _ => token.immediate(choice(/\\x[0-9a-fA-F]{2}/, /\\u\{[0-9a-fA-F]+\}/, /\\./)),
 
-    interpolation: $ => seq(token.immediate('{'), repeat($._item), '}'),
+    brace: _ => token.immediate(choice('{{', '}}')),
+
+    // `{n + 1}`, `{pi:.2f}`: a `:` outside brackets starts the format.
+    interpolation: $ => seq(
+      token.immediate('{'),
+      repeat($._piece),
+      optional(seq(':', optional($.format_spec))),
+      '}',
+    ),
+
+    format_spec: _ => token.immediate(/[^}\n]+/),
 
     operator: _ => choice(...OPERATORS),
 

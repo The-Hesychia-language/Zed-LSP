@@ -1,9 +1,9 @@
 id = "hesychia"
 name = "Hesychia"
-version = "0.3.0"
+version = "0.4.0"
 schema_version = 1
 authors = ["Jude"]
-description = "Hesychia: syntax highlighting, and errors, hover, go to definition and completion from `hsy lsp`"
+description = "Hesychia: syntax highlighting, a file icon, and errors, hover, go to definition and completion from `hsy lsp`"
 repository = "https://github.com/The-Hesychia-language/Zed-LSP"
 
 [grammars.hesychia]

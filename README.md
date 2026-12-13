@@ -28,6 +28,16 @@ To use another `hsy`, set its path in Zed's `settings.json`:
 
 Coloring comes from the Tree-sitter grammar in `tree-sitter-hesychia`, and works without `hsy`.
 
+## File icon
+
+The extension gives `.hsy` files the Hesychia monkey in the project panel and the tabs. Zed takes file icons from one icon theme at a time, so choose it with `icon theme selector: toggle`, or in `settings.json`:
+
+```json
+{ "icon_theme": { "mode": "system", "light": "Hesychia Light", "dark": "Hesychia Dark" } }
+```
+
+The theme only knows `.hsy`; every other file and folder keeps the icon of Zed's default theme. The icons are `icons/hsy-dark.svg` and `icons/hsy-light.svg`.
+
 ## The grammar
 
 `tree-sitter-hesychia` is made for editors, not for the compiler: it reads a file as words, strings and brackets, without blocks, so that a program being typed is colored however incomplete.

@@ -11,9 +11,11 @@ The extension starts `hsy lsp`, the language server built into the Hesychia comp
 - **errors and warnings** of the compiler as you type, with their hints;
 - **hover**: the declaration of a function, method, type, field or enum case, with the comment written above it; the type of a variable; what a module or a built-in such as `print` or `vector.push` does;
 - **go to definition**, the standard library included;
-- **completion**: what a module exports after `fs.`, the fields and methods of a value after `p.` (also after a call, as in `s.strip().`), the cases of an enum after `Light.`, and the names known in the function elsewhere.
+- **completion**: what a module exports after `fs.`, the fields and methods of a value after `p.` (also after a call, as in `s.strip().`), the cases of an enum after `Light.`, and the names known in the function elsewhere;
+- **signature help**: the parameters of the call being typed, the one at the cursor marked;
+- **inlay hints**, once turned on (below): in the code, the types that are not written.
 
-Each open file is checked as the root of its project, the other open files as they are in the editor. While a line is being typed and the file does not compile, hover and completion use the last version that did.
+Each open file is checked as the root of its project, the other open files as they are in the editor. All of it goes on working while a line is being typed and the file does not compile.
 
 ## Install
 
@@ -27,6 +29,20 @@ To use another `hsy`, set its path in Zed's `settings.json`:
 ```
 
 Coloring comes from the Tree-sitter grammar in `tree-sitter-hesychia`, and works without `hsy`.
+
+### Inlay hints
+
+Zed hides them by default. In `settings.json`:
+
+```json
+{ "inlay_hints": { "enabled": true } }
+```
+
+`managed` code copies a value where `manual` would ask for it. To see these copies as well, as `.copy()`:
+
+```json
+{ "lsp": { "hsy": { "initialization_options": { "inlayHints": { "copies": true } } } } }
+```
 
 ## File icon
 

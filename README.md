@@ -13,6 +13,7 @@ The extension starts `hsy lsp`, the language server built into the Hesychia comp
 - **go to definition**, the standard library included;
 - **completion**: what a module exports after `fs.`, the fields and methods of a value after `p.` (also after a call, as in `s.strip().`), the cases of an enum after `Light.`, and the names known in the function elsewhere;
 - **signature help**: the parameters of the call being typed, the one at the cursor marked;
+- **find references** and **rename**, in the whole project; the other uses of the name at the cursor are marked in the file;
 - **inlay hints**, once turned on (below): in the code, the types that are not written.
 
 Each open file is checked as the root of its project, the other open files as they are in the editor. All of it goes on working while a line is being typed and the file does not compile.

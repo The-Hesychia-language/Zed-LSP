@@ -9,6 +9,7 @@ It also matches brackets, indents after a line ending with `:`, and lists functi
 The extension starts `hsy lsp`, the language server built into the Hesychia compiler. With it, Zed shows:
 
 - **errors and warnings** of the compiler as you type, with their hints;
+- **quick fixes** of these errors, when the change their hint asks for removes them: `&v`, `v.copy()`, an import, a name misspelled;
 - **hover**: the declaration of a function, method, type, field or enum case, with the comment written above it; the type of a variable; what a module or a built-in such as `print` or `vector.push` does;
 - **go to definition**, the standard library included;
 - **completion**: what a module exports after `fs.`, the fields and methods of a value after `p.` (also after a call, as in `s.strip().`), the cases of an enum after `Light.`, and the names known in the function elsewhere;
